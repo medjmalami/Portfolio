@@ -30,27 +30,40 @@ export function ThemeProvider({
   storageKey = "theme",
   ...props
 }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem(storageKey) as Theme) || defaultTheme)
+  const [theme, setTheme] = useState<Theme>(() => {
+    if (typeof window === "undefined") return defaultTheme
+    try {
+      const value = localStorage.getItem(storageKey)
+      return value === "dark" || value === "light" || value === "system" ? value : defaultTheme
+    } catch {
+      return defaultTheme
+    }
+  })
 
   useEffect(() => {
-    const root = window.document.documentElement
-
-    root.classList.remove("light", "dark")
-
-    if (theme === "system") {
-      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
-
-      root.classList.add(systemTheme)
-      return
+    const root = document.documentElement
+    const preference = window.matchMedia("(prefers-color-scheme: dark)")
+    const applyTheme = () => {
+      const active = theme === "system" ? (preference.matches ? "dark" : "light") : theme
+      root.classList.toggle("dark", active === "dark")
+      root.classList.toggle("light", active === "light")
     }
 
-    root.classList.add(theme)
+    applyTheme()
+    if (theme === "system") {
+      preference.addEventListener("change", applyTheme)
+      return () => preference.removeEventListener("change", applyTheme)
+    }
   }, [theme])
 
   const value = {
     theme,
     setTheme: (theme: Theme) => {
-      localStorage.setItem(storageKey, theme)
+      try {
+        localStorage.setItem(storageKey, theme)
+      } catch {
+        // The current page can still use the chosen theme.
+      }
       setTheme(theme)
     },
   }

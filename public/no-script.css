@@ -1,0 +1,5 @@
+/* Framer Motion renders its initial animation values into static HTML. */
+[data-reveal] {
+  opacity: 1 !important;
+  transform: none !important;
+}

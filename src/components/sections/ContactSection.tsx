@@ -2,10 +2,14 @@
 
 import { AlertCircle, CheckCircle, Github, Linkedin, Mail, MapPin } from "lucide-react"
 import type React from "react"
-import { type FormEvent, useState } from "react"
+import { type FormEvent, useRef, useState } from "react"
+import { githubProfile } from "../../lib/identity"
 import { useTranslations } from "../../hooks/use-translations"
 import { SectionTransition } from "../section-transition"
 import { Button } from "../ui/button"
+
+const recipient = "jmalmohamedamine1@gmail.com"
+const contactEndpoint = "https://formsubmit.co"
 
 export function ContactSection() {
   const { t, language } = useTranslations()
@@ -18,6 +22,7 @@ export function ContactSection() {
   })
   const [formStatus, setFormStatus] = useState<"idle" | "submitting" | "success" | "error">("idle")
   const [formError, setFormError] = useState("")
+  const pending = useRef(false)
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { id, value } = e.target
@@ -27,10 +32,13 @@ export function ContactSection() {
     }))
   }
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
 
-    if (!formData.name || !formData.email || !formData.message) {
+    if (pending.current) return
+    const { name, email, subject, message } = formData
+
+    if (!name.trim() || !email.trim() || !message.trim()) {
       const errorMessage =
         language === "en"
           ? "Please fill in all required fields"
@@ -40,7 +48,7 @@ export function ContactSection() {
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(formData.email)) {
+    if (!emailRegex.test(email.trim())) {
       const errorMessage =
         language === "en"
           ? "Please enter a valid email address"
@@ -49,24 +57,27 @@ export function ContactSection() {
       return
     }
 
+    pending.current = true
     setFormStatus("submitting")
     setFormError("")
 
     try {
-      const form = new FormData()
-      form.append("name", formData.name)
-      form.append("email", formData.email)
-      form.append("subject", formData.subject || "Portfolio Contact Form")
-      form.append("message", formData.message)
-      form.append("_captcha", "false")
-      form.append("_template", "box")
+      const form = new FormData(e.currentTarget)
+      form.set("name", name.trim())
+      form.set("email", email.trim())
+      form.set("subject", subject.trim() || "Portfolio Contact Form")
+      form.set("message", message.trim())
+      form.set("_captcha", "false")
+      form.set("_template", "box")
 
-      const response = await fetch("https://formsubmit.co/jmalmohamedamine1@gmail.com", {
+      const response = await fetch(`${contactEndpoint}/ajax/${recipient}`, {
         method: "POST",
+        headers: { Accept: "application/json" },
         body: form,
       })
 
-      if (response.ok) {
+      const result = response.ok ? await response.json() : null
+      if (result?.success === true || result?.success === "true") {
         setFormStatus("success")
         setFormData({
           name: "",
@@ -77,14 +88,16 @@ export function ContactSection() {
       } else {
         throw new Error("Failed to send message")
       }
-    } catch (error) {
+    } catch {
       setFormStatus("error")
       setFormError("Failed to send message. Please try again later.")
+    } finally {
+      pending.current = false
     }
   }
 
   return (
-    <section id="contact" className="py-20 ">
+    <section id="contact" tabIndex={-1} className="py-20 ">
       <div className="container mx-auto px-4">
         <SectionTransition>
           <h2 className="text-3xl font-bold mb-12 text-center">{t("contact.title")}</h2>
@@ -96,14 +109,14 @@ export function ContactSection() {
               <p className="text-muted-foreground">{t("contact.description")}</p>
               <div className="space-y-4">
                 <div className="flex items-center gap-3 text-foreground">
-                  <MapPin className="h-5 w-5 text-muted-foreground flex-shrink-0" />
+                  <MapPin aria-hidden="true" className="h-5 w-5 text-muted-foreground flex-shrink-0" />
                   <span>{t("contact.location")}</span>
                 </div>
                 <a
                   href="mailto:jmalmohamedamine1@gmail.com"
                   className="flex items-center gap-3 text-foreground hover:text-primary transition-colors"
                 >
-                  <Mail className="h-5 w-5 text-muted-foreground flex-shrink-0" />
+                  <Mail aria-hidden="true" className="h-5 w-5 text-muted-foreground flex-shrink-0" />
                   <span className="break-all">jmalmohamedamine1@gmail.com</span>
                 </a>
                 <a
@@ -112,16 +125,16 @@ export function ContactSection() {
                   rel="noopener noreferrer"
                   className="flex items-center gap-3 text-foreground hover:text-primary transition-colors"
                 >
-                  <Linkedin className="h-5 w-5 text-muted-foreground flex-shrink-0" />
+                  <Linkedin aria-hidden="true" className="h-5 w-5 text-muted-foreground flex-shrink-0" />
                   <span className="break-all">linkedin.com/in/medjmalami</span>
                 </a>
                 <a
-                  href="https://github.com/medjmalami"
+                  href={githubProfile}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-3 text-foreground hover:text-primary transition-colors"
                 >
-                  <Github className="h-5 w-5 text-muted-foreground flex-shrink-0" />
+                  <Github aria-hidden="true" className="h-5 w-5 text-muted-foreground flex-shrink-0" />
                   <span className="break-all">github.com/medjmalami</span>
                 </a>
               </div>
@@ -131,8 +144,8 @@ export function ContactSection() {
             <div>
               {formStatus === "success" ? (
                 <div className="bg-green-50 dark:bg-green-900/20 p-6 rounded-lg border border-green-200 dark:border-green-800">
-                  <div className="flex items-center gap-2 text-green-600 dark:text-green-400 mb-2">
-                    <CheckCircle className="h-5 w-5" />
+                  <div role="status" className="flex items-center gap-2 text-green-600 dark:text-green-400 mb-2">
+                    <CheckCircle aria-hidden="true" className="h-5 w-5" />
                     <h3 className="font-medium">Message Sent Successfully!</h3>
                   </div>
                   <p className="text-muted-foreground">
@@ -143,10 +156,17 @@ export function ContactSection() {
                   </Button>
                 </div>
               ) : (
-                <form className="space-y-4" onSubmit={handleSubmit}>
+                <form
+                  className="space-y-4"
+                  method="post"
+                  action={`${contactEndpoint}/${recipient}`}
+                  aria-busy={formStatus === "submitting"}
+                  onSubmit={handleSubmit}
+                >
+                  <input name="_honey" type="text" hidden tabIndex={-1} autoComplete="off" />
                   {formError && (
-                    <div className="bg-red-50 dark:bg-red-900/20 p-3 rounded-md border border-red-200 dark:border-red-800 flex items-start gap-2 text-red-600 dark:text-red-400">
-                      <AlertCircle className="h-5 w-5 mt-0.5 flex-shrink-0" />
+                    <div role="alert" className="bg-red-50 dark:bg-red-900/20 p-3 rounded-md border border-red-200 dark:border-red-800 flex items-start gap-2 text-red-600 dark:text-red-400">
+                      <AlertCircle aria-hidden="true" className="h-5 w-5 mt-0.5 flex-shrink-0" />
                       <span>{formError}</span>
                     </div>
                   )}
@@ -157,6 +177,8 @@ export function ContactSection() {
                       </label>
                       <input
                         id="name"
+                        name="name"
+                        autoComplete="name"
                         value={formData.name}
                         onChange={handleInputChange}
                         className="w-full px-3 py-2 border rounded-md bg-background"
@@ -170,6 +192,8 @@ export function ContactSection() {
                       </label>
                       <input
                         id="email"
+                        name="email"
+                        autoComplete="email"
                         type="email"
                         value={formData.email}
                         onChange={handleInputChange}
@@ -185,6 +209,7 @@ export function ContactSection() {
                     </label>
                     <input
                       id="subject"
+                      name="subject"
                       value={formData.subject}
                       onChange={handleInputChange}
                       className="w-full px-3 py-2 border rounded-md bg-background"
@@ -197,6 +222,7 @@ export function ContactSection() {
                     </label>
                     <textarea
                       id="message"
+                      name="message"
                       rows={4}
                       value={formData.message}
                       onChange={handleInputChange}

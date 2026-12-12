@@ -1,6 +1,7 @@
 import { ArrowRight, ExternalLink, Github, Lock } from "lucide-react";
 import { Link } from "react-router-dom";
 import { projects } from "../../data/projects";
+import { projectPath } from "../../lib/routes";
 import { useTranslations } from "../../hooks/use-translations";
 import { SectionTransition } from "../section-transition";
 import { Badge } from "../ui/badge";
@@ -14,7 +15,7 @@ export function ProjectsSection() {
     !project.liveUrl && !project.codeUrl;
 
   return (
-    <section id="projects" className="py-20">
+    <section id="projects" tabIndex={-1} className="py-20">
       <div className="container mx-auto px-4">
         <SectionTransition>
           <h2 className="text-3xl font-bold mb-12 text-center">
@@ -30,6 +31,7 @@ export function ProjectsSection() {
                     src={project.image}
                     alt={project.alt}
                     loading="lazy"
+                    decoding="async"
                     className={` w-full h-full ${project.imagePosition ?? ""}`}
                   />
                 </div>
@@ -52,11 +54,12 @@ export function ProjectsSection() {
                   <div className="flex flex-wrap gap-3">
                     <Button asChild size="sm">
                       <Link
-                        to={`/${language}/projects/${project.id}`}
+                        to={projectPath(language, project.id)}
+                        aria-label={`${t("projects.viewDetails")}: ${t(project.titleKey)}`}
                         className="inline-flex items-center gap-2"
                       >
                         {t("projects.viewDetails")}
-                        <ArrowRight data-icon="inline-end" className="h-4 w-4" />
+                        <ArrowRight aria-hidden="true" data-icon="inline-end" className="h-4 w-4" />
                       </Link>
                     </Button>
                     {isClientProject(project) ? (
@@ -64,42 +67,31 @@ export function ProjectsSection() {
                         variant="secondary"
                         className="flex items-center gap-1 py-1.5 px-3"
                       >
-                        <Lock className="h-3 w-3" />
+                        <Lock aria-hidden="true" className="h-3 w-3" />
                         {t("projects.clientProject")}
                       </Badge>
                     ) : (
                       <>
                         {project.liveUrl && (
-                          <a
-                            href={project.liveUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="flex items-center gap-1"
-                            >
-                              <ExternalLink className="h-4 w-4" />
+                          <Button asChild size="sm" variant="outline" className="flex items-center gap-1">
+                            <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
+                              <ExternalLink aria-hidden="true" className="h-4 w-4" />
                               {t("projects.liveDemo")}
-                            </Button>
-                          </a>
+                            </a>
+                          </Button>
                         )}
                         {project.codeUrl && (
-                          <a
-                            href={project.codeUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="flex items-center gap-1"
+                          <Button asChild size="sm" variant="outline" className="flex items-center gap-1">
+                            <a
+                              href={project.codeUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`${t("projects.code")}: ${t(project.titleKey)}`}
                             >
-                              <Github className="h-4 w-4" />
+                              <Github aria-hidden="true" className="h-4 w-4" />
                               {t("projects.code")}
-                            </Button>
-                          </a>
+                            </a>
+                          </Button>
                         )}
                       </>
                     )}

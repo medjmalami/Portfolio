@@ -8,7 +8,7 @@ export function SkillsSection() {
   const { t } = useTranslations()
 
   return (
-    <section id="skills" className="py-20">
+    <section id="skills" tabIndex={-1} className="py-20">
       <div className="container mx-auto px-4">
         <SectionTransition>
           <h2 className="text-3xl font-bold mb-12 text-center">{t("skills.title")}</h2>
@@ -19,7 +19,7 @@ export function SkillsSection() {
               <Card className="h-full flex flex-col">
                 <CardContent className="pt-6 flex-1 flex flex-col">
                   <div className="flex items-center gap-2 mb-2">
-                    <category.icon className="h-5 w-5 text-muted-foreground" />
+                    <category.icon aria-hidden="true" className="h-5 w-5 text-muted-foreground" />
                     <h3 className="text-xl font-semibold">{t(category.titleKey)}</h3>
                   </div>
                   <p className="text-sm text-muted-foreground mb-4">{t(category.descriptionKey)}</p>

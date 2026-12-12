@@ -379,6 +379,11 @@ export const translations: Translations = {
   },
 
   // Theme & Language
+  "theme.toggle": { en: "Toggle theme", fr: "Changer de thème", ar: "تغيير المظهر" },
+  "language.toggle": { en: "Toggle language", fr: "Changer de langue", ar: "تغيير اللغة" },
+  "projects.previousMedia": { en: "Previous media", fr: "Média précédent", ar: "الوسائط السابقة" },
+  "projects.nextMedia": { en: "Next media", fr: "Média suivant", ar: "الوسائط التالية" },
+  "projects.goToMedia": { en: "Go to media", fr: "Accéder au média", ar: "الانتقال إلى الوسائط" },
   "theme.light": {
     en: "Light",
     fr: "Clair",
