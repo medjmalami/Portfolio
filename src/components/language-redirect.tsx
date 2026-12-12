@@ -1,29 +1,27 @@
 "use client"
 
 import { useEffect } from "react"
-import { useNavigate } from "react-router-dom"
+import { useLocation, useNavigate } from "react-router-dom"
+import { isLanguage } from "../lib/routes"
 
 export function LanguageRedirect() {
   const navigate = useNavigate()
+  const { search, hash } = useLocation()
 
   useEffect(() => {
-    // 1. Check localStorage for saved preference
-    const savedLanguage = localStorage.getItem("language")
-    if (savedLanguage && ["en", "fr", "ar"].includes(savedLanguage)) {
-      navigate(`/${savedLanguage}`, { replace: true })
-      return
+    let savedLanguage: string | null = null
+    try {
+      savedLanguage = localStorage.getItem("language")
+    } catch {
+      // Browser language remains available without storage.
     }
+    const browserLanguage = navigator.language.split("-")[0]
+    const language = savedLanguage && isLanguage(savedLanguage)
+      ? savedLanguage
+      : isLanguage(browserLanguage) ? browserLanguage : "en"
 
-    // 2. Detect browser language
-    const browserLang = navigator.language.split("-")[0] // "en-US" → "en"
-    if (["en", "fr", "ar"].includes(browserLang)) {
-      navigate(`/${browserLang}`, { replace: true })
-      return
-    }
-
-    // 3. Default to English
-    navigate("/en", { replace: true })
-  }, [navigate])
+    navigate(`/${language}${search}${hash}`, { replace: true })
+  }, [navigate, search, hash])
 
   // Brief loading state while redirecting
   return (

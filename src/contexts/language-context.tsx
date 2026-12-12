@@ -1,9 +1,8 @@
 "use client"
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
+import { createContext, useContext, useEffect, type ReactNode } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
-
-type Language = "en" | "fr" | "ar"
+import { isLanguage, type Language } from "../lib/routes"
 
 type LanguageContextType = {
   language: Language
@@ -13,50 +12,29 @@ type LanguageContextType = {
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined)
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const location = useLocation()
+  const { pathname, search, hash } = useLocation()
   const navigate = useNavigate()
+  const pathLanguage = pathname.split("/")[1]
+  const language = isLanguage(pathLanguage) ? pathLanguage : "en"
 
-  // Extract language from URL path
-  const getLanguageFromPath = (): Language => {
-    const path = location.pathname.split("/")[1]
-    if (["en", "fr", "ar"].includes(path)) {
-      return path as Language
-    }
-    return "en" // default
-  }
-
-  const [language, setLanguageState] = useState<Language>(getLanguageFromPath())
-
-  // Sync language when URL changes
-  useEffect(() => {
-    const langFromPath = getLanguageFromPath()
-    if (langFromPath !== language) {
-      setLanguageState(langFromPath)
-    }
-  }, [location.pathname])
-
-  // Handle RTL for Arabic and save to localStorage
   useEffect(() => {
     document.documentElement.lang = language
-    if (language === "ar") {
-      document.documentElement.dir = "rtl"
-      document.body.classList.add("rtl")
-    } else {
-      document.documentElement.dir = "ltr"
-      document.body.classList.remove("rtl")
-    }
-    // Save to localStorage for redirect preference
-    localStorage.setItem("language", language)
-  }, [language])
+    document.documentElement.dir = language === "ar" ? "rtl" : "ltr"
+    document.body.classList.toggle("rtl", language === "ar")
 
-  // Navigate to new language URL
-  const setLanguage = (newLang: Language) => {
-    if (newLang === language) return // No change needed
-    
-    const currentPath = location.pathname
-    const pathWithoutLang = currentPath.replace(/^\/(en|fr|ar)/, "") || ""
-    const hash = location.hash // Preserve hash anchors like #contact
-    navigate(`/${newLang}${pathWithoutLang}${hash}`, { replace: true })
+    if (isLanguage(pathLanguage)) {
+      try {
+        localStorage.setItem("language", language)
+      } catch {
+        // Navigation still works when browser storage is disabled.
+      }
+    }
+  }, [language, pathLanguage])
+
+  const setLanguage = (newLanguage: Language) => {
+    if (newLanguage === language) return
+    const pathWithoutLanguage = pathname.replace(/^\/(en|fr|ar)(?=\/|$)/, "")
+    navigate(`/${newLanguage}${pathWithoutLanguage}${search}${hash}`, { replace: true })
   }
 
   return (
@@ -68,8 +46,6 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
 export function useLanguage() {
   const context = useContext(LanguageContext)
-  if (context === undefined) {
-    throw new Error("useLanguage must be used within a LanguageProvider")
-  }
+  if (!context) throw new Error("useLanguage must be used within a LanguageProvider")
   return context
 }

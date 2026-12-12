@@ -1,7 +1,8 @@
 import { useTranslations } from "../../hooks/use-translations"
 import { LanguageSwitcher } from "../language-switcher"
 import { ThemeSwitcher } from "../theme-switcher"
-import { Button } from "../ui/button"
+import { followSectionLink } from "../../hooks/use-scroll"
+import { ownerName } from "../../lib/identity"
 
 interface HeaderProps {
   activeSection: string
@@ -23,20 +24,21 @@ export function Header({ activeSection, scrollToSection }: HeaderProps) {
   return (
     <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-sm border-b">
       <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-        <h1 className="text-xl font-bold">Mohamed Amine Jmal</h1>
+        <p className="text-xl font-bold">{ownerName}</p>
         <nav className="hidden md:flex gap-6">
           {navItems.map((item) => (
-            <button
-              type="button"
+            <a
+              href={`#${item.id}`}
+              aria-current={activeSection === item.id ? "location" : undefined}
               key={item.id}
-              onClick={() => scrollToSection(item.id)}
+              onClick={(event) => followSectionLink(event, item.id, scrollToSection)}
               className={`text-sm font-medium transition-colors ${activeSection === item.id
                 ? "text-foreground"
                 : "text-muted-foreground hover:text-foreground"
                 }`}
             >
               {t(item.labelKey)}
-            </button>
+            </a>
           ))}
         </nav>
         <div className="flex items-center gap-1 sm:gap-2">

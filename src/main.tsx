@@ -1,21 +1,22 @@
 import React from "react"
-import ReactDOM from "react-dom/client"
+import { createRoot, hydrateRoot } from "react-dom/client"
 import { BrowserRouter } from "react-router-dom"
 import { Analytics } from "@vercel/analytics/react"
-import App from "./App"
+import { PortfolioApp } from "./portfolio-app"
 import "./index.css"
-import { ThemeProvider } from "./components/theme-provider"
-import { LanguageProvider } from "./contexts/language-context"
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
+const root = document.getElementById("root")!
+const app = (
   <React.StrictMode>
     <BrowserRouter>
-      <ThemeProvider defaultTheme="system" storageKey="theme">
-        <LanguageProvider>
-          <App />
-          <Analytics />
-        </LanguageProvider>
-      </ThemeProvider>
+      <PortfolioApp />
+      <Analytics />
     </BrowserRouter>
-  </React.StrictMode>,
+  </React.StrictMode>
 )
+
+if (root.hasChildNodes()) {
+  hydrateRoot(root, app)
+} else {
+  createRoot(root).render(app)
+}

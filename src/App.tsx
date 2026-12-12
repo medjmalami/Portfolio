@@ -1,19 +1,26 @@
+import { lazy, Suspense } from "react"
 import { Routes, Route, Navigate } from "react-router-dom"
-import Portfolio from "./pages/Portfolio"
-import ProjectDetail from "./pages/ProjectDetail"
 import { LanguageRedirect } from "./components/language-redirect"
+import { RouteMetadata } from "./components/route-metadata"
+import { languages } from "./lib/routes"
 
-function App() {
+const Portfolio = lazy(() => import("./pages/Portfolio"))
+const ProjectDetail = lazy(() => import("./pages/ProjectDetail"))
+
+export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<LanguageRedirect />} />
-      <Route path="/en" element={<Portfolio />} />
-      <Route path="/fr" element={<Portfolio />} />
-      <Route path="/ar" element={<Portfolio />} />
-      <Route path="/:language/projects/:projectId" element={<ProjectDetail />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <>
+      <RouteMetadata />
+      <Suspense fallback={null}>
+        <Routes>
+          <Route path="/" element={<LanguageRedirect />} />
+          {languages.map((language) => (
+            <Route key={language} path={`/${language}`} element={<Portfolio />} />
+          ))}
+          <Route path="/:language/projects/:projectId" element={<ProjectDetail />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
+    </>
   )
 }
-
-export default App

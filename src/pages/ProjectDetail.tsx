@@ -1,63 +1,62 @@
 import { ArrowLeft, ChevronLeft, ChevronRight, Github, Lock } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
-import { Link, Navigate, useLocation, useParams } from "react-router-dom"
+import { Link, Navigate, useLocation, useNavigationType, useParams } from "react-router-dom"
 import { LanguageSwitcher } from "../components/language-switcher"
 import { ThemeSwitcher } from "../components/theme-switcher"
 import { Badge } from "../components/ui/badge"
 import { Button } from "../components/ui/button"
 import { getCaseStudyNarrative, getProjectCaseStudy } from "../data/project-case-studies"
-import { projects } from "../data/projects"
+import { type ProjectMedia } from "../data/projects"
+import { getProjectRoute } from "../lib/routes"
 import { useTranslations } from "../hooks/use-translations"
-import { useSEO } from "../lib/seo"
-
-function truncateDescription(text: string, maxLength = 155): string {
-  if (text.length <= maxLength) return text
-  const trimmed = text.slice(0, maxLength)
-  const lastSpace = trimmed.lastIndexOf(" ")
-  const safe = lastSpace > 80 ? trimmed.slice(0, lastSpace) : trimmed
-  return `${safe.trimEnd()}…`
-}
 
 export default function ProjectDetail() {
-  const { projectId, language: langParam } = useParams<{ projectId: string; language?: string }>()
+  const { projectId } = useParams<{ projectId: string }>()
   const location = useLocation()
+  const navigationType = useNavigationType()
   const { language, t } = useTranslations()
-  const project = projects.find((item) => item.id === projectId)
+  const project = getProjectRoute(projectId)
   const study = projectId ? getProjectCaseStudy(projectId) : undefined
 
   const [mediaIndex, setMediaIndex] = useState(0)
+  const headingRef = useRef<HTMLHeadingElement>(null)
   const scrollerRef = useRef<HTMLDivElement>(null)
-  const isProgrammaticScroll = useRef(false)
+  const scrollTimer = useRef<number>()
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "auto" })
-  }, [location.pathname])
+    if (navigationType === "PUSH") headingRef.current?.focus({ preventScroll: true })
+  }, [location.pathname, navigationType])
 
   useEffect(() => {
     scrollerRef.current?.scrollTo({ left: 0 })
     setMediaIndex(0)
-  }, [projectId])
+    return () => {
+      window.clearTimeout(scrollTimer.current)
+      scrollTimer.current = undefined
+    }
+  }, [projectId, language])
 
-  useSEO({
-    title: project ? `${t(project.titleKey)} | Mohamed Amine Jmal` : "Project | Mohamed Amine Jmal",
-    description: project ? truncateDescription(t(project.descriptionKey)) : "",
-  })
-
-  const mediaItems = project
-    ? project.media.length > 0
-      ? project.media
-      : [{ type: "screenshot" as const, src: project.image, alt: project.alt }]
-    : []
+  const mediaItems: ProjectMedia[] = project?.media.length
+    ? project.media
+    : project ? [{
+      type: "screenshot",
+      src: project.image,
+      alt: project.alt,
+      width: project.imageWidth,
+      height: project.imageHeight,
+    }] : []
   const hasMultiple = mediaItems.length > 1
 
   const scrollToIndex = (index: number) => {
     const el = scrollerRef.current
     if (!el) return
-    isProgrammaticScroll.current = true
-    el.scrollTo({ left: index * el.clientWidth, behavior: "smooth" })
+    const direction = language === "ar" ? -1 : 1
+    el.scrollTo({ left: direction * index * el.clientWidth, behavior: "smooth" })
     setMediaIndex(index)
-    window.setTimeout(() => {
-      isProgrammaticScroll.current = false
+    window.clearTimeout(scrollTimer.current)
+    scrollTimer.current = window.setTimeout(() => {
+      scrollTimer.current = undefined
     }, 400)
   }
 
@@ -70,16 +69,19 @@ export default function ProjectDetail() {
     if (!el) return
     let raf = 0
     const onScroll = () => {
-      if (isProgrammaticScroll.current) return
+      if (scrollTimer.current !== undefined) return
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(() => {
         const width = el.clientWidth || 1
-        const index = Math.round(el.scrollLeft / width)
+        const index = Math.max(0, Math.min(mediaItems.length - 1, Math.round(Math.abs(el.scrollLeft) / width)))
         setMediaIndex((prev) => (prev !== index ? index : prev))
       })
     }
     el.addEventListener("scroll", onScroll, { passive: true })
-    return () => el.removeEventListener("scroll", onScroll)
+    return () => {
+      cancelAnimationFrame(raf)
+      el.removeEventListener("scroll", onScroll)
+    }
   }, [mediaItems.length])
 
   if (!project || !study) return <Navigate to={`/${language}`} replace />
@@ -93,7 +95,7 @@ export default function ProjectDetail() {
               to={`/${language}#projects`}
               className="inline-flex items-center gap-2"
             >
-              <ArrowLeft data-icon="inline-start" className="h-4 w-4 shrink-0" />
+              <ArrowLeft aria-hidden="true" data-icon="inline-start" className="h-4 w-4 shrink-0" />
               {t("projects.back")}
             </Link>
           </Button>
@@ -111,7 +113,7 @@ export default function ProjectDetail() {
             </div>
             <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-end">
               <div>
-                <h1 className="mt-5 max-w-4xl text-balance text-5xl font-semibold leading-[0.98] tracking-[-0.055em] md:text-7xl">{t(project.titleKey)}</h1>
+                <h1 ref={headingRef} tabIndex={-1} className="mt-5 max-w-4xl text-balance text-5xl font-semibold leading-[0.98] tracking-[-0.055em] md:text-7xl">{t(project.titleKey)}</h1>
                 <p className="mt-7 max-w-2xl text-pretty text-lg leading-8 text-muted-foreground md:text-xl">{t(project.descriptionKey)}</p>
               </div>
               <div className="flex flex-col gap-3 border-l border-border pl-5 text-sm text-muted-foreground lg:mb-2">
@@ -128,13 +130,13 @@ export default function ProjectDetail() {
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center gap-2"
                   >
-                    <Github className="h-4 w-4 shrink-0" />
+                    <Github aria-hidden="true" className="h-4 w-4 shrink-0" />
                     {t("projects.code")}
                   </a>
                 </Button>
               ) : (
                 <div className="flex min-h-10 w-full items-center justify-center rounded-md border border-border px-3 text-sm text-muted-foreground">
-                  <Lock className="mr-2 h-4 w-4 shrink-0" />
+                  <Lock aria-hidden="true" className="mr-2 h-4 w-4 shrink-0" />
                   {t("projects.privateRepo")}
                 </div>
               )}
@@ -147,25 +149,36 @@ export default function ProjectDetail() {
             <div className="relative mt-6">
               <div
                 ref={scrollerRef}
+                tabIndex={0}
+                role="group"
+                aria-labelledby="project-media-heading"
                 className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto scroll-smooth"
               >
                 {mediaItems.map((media, index) => (
                   <figure key={index} className="case-study-media w-full flex-none snap-center">
                     {media.type === "screenshot" ? (
-                      <img
-                        src={media.src}
-                        alt={media.alt}
-                        className={`w-full h-auto ${project.imagePosition ?? ""}`}
-                        loading={index === 0 ? "eager" : "lazy"}
-                      />
+                      <picture className="block">
+                        {media.webp && <source srcSet={media.webp} type="image/webp" />}
+                        <img
+                          src={media.src}
+                          alt={media.alt}
+                          width={media.width}
+                          height={media.height}
+                          decoding={index === 0 ? undefined : "async"}
+                          fetchPriority={index === 0 ? "high" : undefined}
+                          className={`w-full h-auto ${project.imagePosition ?? ""}`}
+                          loading={index === 0 ? "eager" : "lazy"}
+                        />
+                      </picture>
                     ) : (
                       <video
                         className="aspect-[16/9] w-full bg-muted object-cover"
                         controls
-                        preload="metadata"
+                        poster={media.poster}
+                        preload="none"
                         aria-label={media.title}
                       >
-                        <source src={media.src} />
+                        <source src={media.src} type="video/mp4" />
                       </video>
                     )}
                     <figcaption>
@@ -182,18 +195,18 @@ export default function ProjectDetail() {
                   <button
                     type="button"
                     onClick={goPrev}
-                    aria-label="Previous media"
+                    aria-label={t("projects.previousMedia")}
                     className="absolute left-2 top-1/2 hidden -translate-y-1/2 rounded-full border border-border bg-background/80 p-2 shadow-sm backdrop-blur transition hover:bg-background md:flex"
                   >
-                    <ChevronLeft className="h-5 w-5" />
+                    <ChevronLeft aria-hidden="true" className="h-5 w-5" />
                   </button>
                   <button
                     type="button"
                     onClick={goNext}
-                    aria-label="Next media"
+                    aria-label={t("projects.nextMedia")}
                     className="absolute right-2 top-1/2 hidden -translate-y-1/2 rounded-full border border-border bg-background/80 p-2 shadow-sm backdrop-blur transition hover:bg-background md:flex"
                   >
-                    <ChevronRight className="h-5 w-5" />
+                    <ChevronRight aria-hidden="true" className="h-5 w-5" />
                   </button>
                 </>
               )}
@@ -206,7 +219,8 @@ export default function ProjectDetail() {
                     key={index}
                     type="button"
                     onClick={() => scrollToIndex(index)}
-                    aria-label={`Go to media ${index + 1}`}
+                    aria-label={`${t("projects.goToMedia")} ${index + 1}`}
+                    aria-current={index === mediaIndex ? "true" : undefined}
                     className={`h-2 rounded-full transition-all ${index === mediaIndex ? "w-6 bg-foreground" : "w-2 bg-border"
                       }`}
                   />

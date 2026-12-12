@@ -1,25 +1,21 @@
 # Mohamed Amine Jmal
 
-> Backend Engineer specializing in APIs, microservices, and AI-integrated systems —
-> LangGraph, RAG pipelines, FastAPI, PostgreSQL. Based in Sfax, Tunisia. Open to
-> backend/AI engineering roles and select freelance web development projects.
+> Portfolio of Mohamed Amine Jmal, with experience, skills, and software engineering case studies.
 
-## Background
-- Software Engineering student at ISIMS Sfax, Tunisia
-- Former AI Engineer Intern at ZetaBox — built a tender-processing pipeline
-  (FastAPI, LangGraph, Gemini, async SQLAlchemy)
-- National Student Entrepreneur Status (SNEE, Initiator Level), University of Sfax
+## Portfolio
 
-## Projects
-- [Tender Processing Pipeline](https://github.com/medjmalami/tenders): LangGraph-based
-  agentic pipeline that scrapes, classifies, and drafts proposals for public tenders
-  (built during ZetaBox internship)
-- [EcoShield AI](https://github.com/medjmalami/ecoShield): water infrastructure
-  monitoring system using LSTM models for anomaly detection and flow optimization —
-  AI Night Challenge winner
+- [English](https://portfolio-jmal.vercel.app/en)
+- [Français](https://portfolio-jmal.vercel.app/fr)
+- [العربية](https://portfolio-jmal.vercel.app/ar)
 
-## Contact
-- Email: jmalmohamedamine1@gmail.com
-- GitHub: https://github.com/medjmalami
-- LinkedIn: https://linkedin.com/in/medjamlami
-- Portfolio: https://portfolio-jmal.vercel.app
+## Project case studies
+
+- [TenderApp](https://portfolio-jmal.vercel.app/en/projects/tender-app)
+- [EcoShield AI](https://portfolio-jmal.vercel.app/en/projects/ecoshield)
+- [ERP](https://portfolio-jmal.vercel.app/en/projects/erp)
+- [Employees Payroll Management System](https://portfolio-jmal.vercel.app/en/projects/employees-payroll)
+
+## Professional profiles
+
+- [GitHub](https://github.com/medjmalami)
+- [LinkedIn](https://www.linkedin.com/in/mohamed-amine-jmal-b68965252/)

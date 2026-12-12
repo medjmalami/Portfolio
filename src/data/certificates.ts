@@ -1,6 +1,7 @@
 export interface Certificate {
   id: string
   image: string
+  webp: string
   alt: string
   nameKey: string
   provider: string
@@ -12,6 +13,7 @@ export const certificates: Certificate[] = [
   {
     id: "ragAgentic",
     image: "/ibm-rag-agentic.png",
+    webp: "/certificate-ibm.webp",
     alt: "IBM RAG and Agentic AI Professional Certificate",
     nameKey: "certificates.ragAgentic.name",
     provider: "IBM",
@@ -21,6 +23,7 @@ export const certificates: Certificate[] = [
   {
     id: "bigdata",
     image: "/Coursera Online Courses & Credentials From Clorado university.png",
+    webp: "/certificate-bigdata.webp",
     alt: "Software Architecture for Big Data Certificate from University of Colorado Boulder",
     nameKey: "certificates.bigdata.name",
     provider: "University of Colorado Boulder",
@@ -30,6 +33,7 @@ export const certificates: Certificate[] = [
   {
     id: "cloudSolutionArchitect",
     image: "/awsCloudSolution.png",
+    webp: "/certificate-aws.webp",
     alt: "AWS Cloud Solution Architect Certificate from Amazon Web Services",
     nameKey: "certificates.cloudSolutionArchitect.name",
     provider: "Amazon Web Services",

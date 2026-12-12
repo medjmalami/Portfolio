@@ -1,120 +1,18 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <!-- Primary Meta Tags -->
-    <title>Mohamed Amine Jmal | Backend & AI Engineer | Sfax, Tunisia</title>
-    <meta name="title" content="Mohamed Amine Jmal | Backend & AI Engineer | Sfax, Tunisia" />
-    <meta name="description" content="Backend Engineer specializing in APIs, microservices, and AI-integrated systems — LangGraph, RAG pipelines, FastAPI, PostgreSQL. Based in Sfax, Tunisia, open to backend/AI engineering roles and select freelance web development projects." />
-    <meta name="keywords" content="Backend Engineer, AI Engineer, LangGraph, RAG, FastAPI, PostgreSQL, Node.js, Software Engineer Tunisia, Développeur Web Tunisie, Développeur Full Stack Tunisie, Création Site Web Sfax, Développeur Sfax, Mohamed Amine Jmal" />
-    <meta name="author" content="Mohamed Amine Jmal" />
-    <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://portfolio-jmal.vercel.app" />
-
-    <!-- Hreflang tags for multi-language SEO -->
-    <link rel="alternate" hreflang="en" href="https://portfolio-jmal.vercel.app/en" />
-    <link rel="alternate" hreflang="fr" href="https://portfolio-jmal.vercel.app/fr" />
-    <link rel="alternate" hreflang="ar" href="https://portfolio-jmal.vercel.app/ar" />
-    <link rel="alternate" hreflang="x-default" href="https://portfolio-jmal.vercel.app/" />
-
-    <!-- Favicon -->
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="light dark" />
+    <!--page-head-->
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://portfolio-jmal.vercel.app" />
-    <meta property="og:title" content="Mohamed Amine Jmal | Backend & AI Engineer" />
-    <meta property="og:description" content="Backend Engineer building APIs, microservices, and AI-integrated systems with LangGraph, RAG, and FastAPI. Based in Sfax, Tunisia." />
-    <meta property="og:image" content="https://portfolio-jmal.vercel.app/profile.webp" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:locale:alternate" content="fr_FR" />
-    <meta property="og:locale:alternate" content="ar_AR" />
-    <meta property="og:site_name" content="Mohamed Amine Jmal Portfolio" />
-
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="https://portfolio-jmal.vercel.app" />
-    <meta name="twitter:title" content="Mohamed Amine Jmal | Backend & AI Engineer" />
-    <meta name="twitter:description" content="Backend Engineer building APIs, microservices, and AI-integrated systems with LangGraph, RAG, and FastAPI. Based in Sfax, Tunisia." />
-    <meta name="twitter:image" content="https://portfolio-jmal.vercel.app/profile.webp" />
-
-    <!-- Structured Data (JSON-LD) -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "Person",
-          "@id": "https://portfolio-jmal.vercel.app/#person",
-          "name": "Mohamed Amine Jmal",
-          "url": "https://portfolio-jmal.vercel.app",
-          "image": "https://portfolio-jmal.vercel.app/profile.webp",
-          "jobTitle": "Backend Engineer | AI Engineer",
-          "description": "Backend Engineer specializing in APIs, microservices, and AI-integrated systems. Based in Sfax, Tunisia.",
-          "email": "jmalmohamedamine1@gmail.com",
-          "address": { "@type": "PostalAddress", "addressLocality": "Sfax", "addressCountry": "Tunisia" },
-          "workLocation": { "@type": "Place", "name": "Remote / Sfax, Tunisia" },
-          "nationality": { "@type": "Country", "name": "Tunisia" },
-          "knowsLanguage": ["English", "French", "Arabic"],
-          "sameAs": [
-            "https://github.com/medjmalami",
-            "https://www.linkedin.com/in/mohamed-amine-jmal-b68965252/"
-          ],
-          "knowsAbout": [
-            "Backend Engineering", "AI Engineering", "LangGraph", "Retrieval-Augmented Generation",
-            "FastAPI", "Node.js", "TypeScript", "PostgreSQL", "Express", "Async Python",
-            "Microservices", "API Design", "Docker",
-            "Développement Web", "Développeur Full Stack", "Création de Sites Web", "Développement Logiciel Tunisie"
-          ],
-          "alumniOf": { "@type": "EducationalOrganization", "name": "ISIMS Sfax" }
-        },
-        {
-          "@type": "WebSite",
-          "@id": "https://portfolio-jmal.vercel.app/#website",
-          "name": "Mohamed Amine Jmal Portfolio",
-          "url": "https://portfolio-jmal.vercel.app",
-          "description": "Portfolio of Mohamed Amine Jmal - Backend & AI Engineer",
-          "author": { "@id": "https://portfolio-jmal.vercel.app/#person" },
-          "inLanguage": ["en", "fr", "ar"]
-        },
-        {
-          "@type": "ItemList",
-          "@id": "https://portfolio-jmal.vercel.app/#projects",
-          "name": "Projects",
-          "description": "Backend and AI engineering projects by Mohamed Amine Jmal",
-          "itemListElement": [
-            { "@type": "ListItem", "position": 1, "item": {
-              "@type": "SoftwareApplication", "name": "TenderApp - AI Tender Management Platform",
-              "description": "AI-powered platform automating tender discovery, LLM-based ranking with LangGraph, and proposal generation on a FastAPI backend.",
-              "applicationCategory": "BusinessApplication", "operatingSystem": "Web Browser" } },
-            { "@type": "ListItem", "position": 2, "item": {
-              "@type": "SoftwareApplication", "name": "EcoShield AI - Smart City Platform",
-              "description": "Real-time LSTM-based anomaly detection and pump optimization system for smart water infrastructure. Winner, AI Night Challenge hackathon.",
-              "url": "https://github.com/medjmalami/ecoShield",
-              "applicationCategory": "SecurityApplication", "operatingSystem": "Web Browser" } },
-            { "@type": "ListItem", "position": 3, "item": {
-              "@type": "SoftwareApplication", "name": "Complete ERP Solution",
-              "description": "7-module ERP system for an industrial client covering HR, inventory, sales, purchasing, and finance, built with Hono, Drizzle ORM, and PostgreSQL.",
-              "applicationCategory": "BusinessApplication", "operatingSystem": "Web Browser" } },
-            { "@type": "ListItem", "position": 4, "item": {
-              "@type": "SoftwareApplication", "name": "Employees Payroll Management System",
-              "description": "Backend-driven payroll and attendance system with role-based access control, built with Hono and PostgreSQL.",
-              "applicationCategory": "BusinessApplication", "operatingSystem": "Web Browser" } }
-          ]
-        }
-      ]
-    }
-    </script>
-
-    <!-- Additional SEO -->
-    <meta name="theme-color" content="#000000" />
-    <meta name="color-scheme" content="light dark" />
+    <script src="/theme-init.js"></script>
+    <noscript><link rel="stylesheet" href="/no-script.css" /></noscript>
   </head>
   <body>
     <div id="root"></div>

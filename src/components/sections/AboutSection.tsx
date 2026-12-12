@@ -2,10 +2,10 @@ import { useTranslations } from "../../hooks/use-translations"
 import { SectionTransition } from "../section-transition"
 
 export function AboutSection() {
-  const { t, language } = useTranslations()
+  const { t } = useTranslations()
 
   return (
-    <section id="about" className="py-20 bg-muted/50">
+    <section id="about" tabIndex={-1} className="py-20 bg-muted/50">
       <div className="container mx-auto px-4">
         <SectionTransition>
           <h2 className="text-3xl font-bold mb-12 text-center">{t("about.title")}</h2>
